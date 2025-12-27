@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracka</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Auth Section -->
+    <div id="auth-container" class="active">
+        <div class="flip-container">
+            <div class="flipper" id="auth-flipper">
+                <!-- Front: Login -->
+                <div class="auth-box front">
+                    <h1 class="logo-text"><i class="fa-solid fa-wallet text-green"></i> Tracka</h1>
+                    <p>Welcome back.</p>
+                    <form id="login-form">
+                        <div class="input-group">
+                            <label>Email Address</label>
+                            <input type="email" id="login-email" placeholder="email@example.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Password</label>
+                            <input type="password" id="login-pass" placeholder="********" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Sign In</button>
+                    </form>
+                    <p class="switch-auth" onclick="toggleAuthMode()">New here? Create Account</p>
+                </div>
+
+                <!-- Back: Signup -->
+                <div class="auth-box back">
+                    <h1 class="logo-text"><i class="fa-solid fa-wallet text-green"></i> Tracka</h1>
+                    <p>Create your financial freedom.</p>
+                    <form id="signup-form">
+                        <div class="input-group">
+                            <label>Full Name</label>
+                            <input type="text" id="signup-name" placeholder="John Doe" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Email Address</label>
+                            <input type="email" id="signup-email" placeholder="email@example.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Password</label>
+                            <input type="password" id="signup-pass" placeholder="********" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Sign Up</button>
+                    </form>
+                    <p class="switch-auth" onclick="toggleAuthMode()">Already have an account? Sign In</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Section -->
+    <div id="app-container">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <h2><i class="fa-solid fa-wallet text-green"></i> Tracka</h2>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-view="dashboard" onclick="navigate('dashboard')"><i
+                        class="fa-solid fa-house"></i>
+                    <span>Dashboard</span></button>
+                <button class="nav-btn" data-view="budget" onclick="navigate('budget')"><i
+                        class="fa-solid fa-wallet"></i>
+                    <span>Budget</span></button>
+                <button class="nav-btn" data-view="goals" onclick="navigate('goals')"><i
+                        class="fa-solid fa-bullseye"></i>
+                    <span>Goals</span></button>
+                <button class="nav-btn" data-view="tax" onclick="navigate('tax')"><i class="fa-solid fa-calculator"></i>
+                    <span>Tax Calc</span></button>
+                <button class="nav-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> <span>Sign
+                        Out</span></button>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header>
+                <div class="welcome-text">
+                    <h2 id="user-greeting">Welcome back</h2>
+                    <p>Here's what's happening with your finances.</p>
+                </div>
+                <div class="header-actions">
+                    <select id="dashboard-toggle" onchange="refreshApp()">
+                        <option value="personal">Personal Dashboard</option>
+                        <option value="group">Group Dashboard</option>
+                    </select>
+                    <select id="currency-selector" onchange="changeCurrency()"
+                        style="padding:12px; border-radius:14px; border:1px solid var(--border-color); background:var(--bg-secondary); color:var(--text-primary); font-weight:600; outline:none; cursor:pointer;">
+                        <!-- Populated by JS -->
+                    </select>
+                    <button class="btn-theme-toggle" onclick="toggleTheme()" id="theme-icon">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    <button class="btn-green-outline" onclick="openAIModal()"><i class="fa-solid fa-robot"></i> AI
+                        Advisor</button>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="view active">
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="icon-circle bg-green-light"><i class="fa-solid fa-arrow-trend-up text-green"></i>
+                        </div>
+                        <div>
+                            <p class="card-label">Total Income</p>
+                            <h3 class="card-amount" id="disp-income">₦0</h3>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="icon-circle bg-red-light"><i class="fa-solid fa-arrow-trend-down text-red"></i>
+                        </div>
+                        <div>
+                            <p class="card-label">Total Expenses</p>
+                            <h3 class="card-amount" id="disp-expense">₦0</h3>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="icon-circle bg-yellow-light"><i class="fa-solid fa-piggy-bank text-yellow"></i>
+                        </div>
+                        <div>
+                            <p class="card-label">Total Savings</p>
+                            <h3 class="card-amount" id="disp-savings">₦0</h3>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="icon-circle bg-blue-light"><i class="fa-solid fa-dollar-sign text-blue"></i></div>
+                        <div>
+                            <p class="card-label">Investments</p>
+                            <h3 class="card-amount" id="disp-investment">₦0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-header">
+                    <h4>Financial Insights</h4>
+                    <div class="filter-bar">
+                        <select id="period-filter" onchange="refreshApp()">
+                            <option value="all">All Time</option>
+                            <option value="this-month">This Month</option>
+                            <option value="last-month">Last Month</option>
+                        </select>
+                        <div class="chart-toggles">
+                            <button class="toggle-btn active" onclick="setChartType('bar')" title="Bar Chart"><i
+                                    class="fa-solid fa-chart-bar"></i></button>
+                            <button class="toggle-btn" onclick="setChartType('line')" title="Line Chart"><i
+                                    class="fa-solid fa-chart-line"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-section">
+                    <div class="chart-container">
+                        <h4>Cash Flow Distribution</h4>
+                        <canvas id="cashFlowChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h4>Expenses by Category</h4>
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="recent-activity">
+                    <div class="activity-header"
+                        style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                        <h4>Recent Activity</h4>
+                        <input type="text" id="search-transactions" placeholder="Search..."
+                            style="padding:8px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-primary);color:var(--text-primary);outline:none;font-size:0.9rem;">
+                    </div>
+                    <div id="transaction-list"></div>
+                </div>
+            </section>
+
+            <!-- Budget View -->
+            <section id="view-budget" class="view">
+                <div class="goals-header">
+                    <h3>Monthly Budget</h3>
+                    <div class="header-actions">
+                        <select id="budget-month-filter" onchange="renderBudget()"
+                            style="padding:10px 16px; border-radius:12px; border:1px solid var(--border-color); background:var(--bg-secondary); color:var(--text-primary); font-weight:600; outline:none; cursor:pointer;">
+                            <!-- Populated by JS -->
+                        </select>
+                        <button class="btn-primary" onclick="openBudgetModal()">Set Budget</button>
+                    </div>
+                </div>
+
+                <!-- Budget Health Summary -->
+                <div id="budget-health-summary"
+                    style="margin-bottom: 30px; padding: 20px; border-radius: 20px; display: none;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div id="health-icon" style="font-size: 2rem;"></div>
+                        <div>
+                            <h4 id="health-title" style="margin-bottom: 5px; font-size: 1.1rem;"></h4>
+                            <p id="health-desc" style="color: var(--text-secondary); font-size: 0.95rem;"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="icon-circle bg-blue-light"><i class="fa-solid fa-wallet text-blue"></i></div>
+                        <div>
+                            <p class="card-label">Total Budget</p>
+                            <h3 class="card-amount" id="budget-total">₦0</h3>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="icon-circle bg-red-light"><i class="fa-solid fa-fire text-red"></i></div>
+                        <div>
+                            <p class="card-label">Total Spent</p>
+                            <h3 class="card-amount" id="budget-spent">₦0</h3>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="icon-circle bg-green-light"><i class="fa-solid fa-scale-balanced text-green"></i>
+                        </div>
+                        <div>
+                            <p class="card-label">Remaining</p>
+                            <h3 class="card-amount" id="budget-remaining">₦0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-section">
+                    <div class="chart-container">
+                        <h4>Budget vs Actual</h4>
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                    <div class="recent-activity">
+                        <h4>Category Breakdown</h4>
+                        <div id="budget-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Goals View -->
+            <section id="view-goals" class="view">
+                <div class="goals-header">
+                    <h3>Savings & Goals</h3>
+                    <button class="btn-primary" onclick="openGoalModal()">+ New Goal</button>
+                </div>
+                <p id="goals-subtitle" style="color:#666; margin-bottom:20px;">Switch dashboard toggle to see Group vs
+                    Personal goals.</p>
+                <div id="goals-list-container"></div>
+            </section>
+
+            <!-- Tax Calculator View -->
+            <section id="view-tax" class="view">
+                <div class="goals-header">
+                    <h3>Tax Calculator</h3>
+                    <button class="btn-green-outline" onclick="toggleTaxConfig()"><i class="fa-solid fa-gear"></i>
+                        Configure Rates</button>
+                </div>
+
+                <div class="cards-grid" style="grid-template-columns: 1fr 1fr;">
+                    <!-- Inputs -->
+                    <div class="card" style="display:block;">
+                        <h4 style="margin-bottom:20px;">Income & Deductions</h4>
+                        <div class="input-group">
+                            <label>Gross Annual Income (₦)</label>
+                            <input type="number" id="tax-gross" placeholder="e.g. 6,000,000" oninput="calculateTax()">
+                        </div>
+                        <div class="input-group">
+                            <label>BHT Income (Basic + Housing + Transport)</label>
+                            <input type="number" id="tax-bht" placeholder="For Pension (8%)" oninput="calculateTax()">
+                        </div>
+                        <div class="input-group">
+                            <label>Annual Rent Paid</label>
+                            <input type="number" id="tax-rent" placeholder="For Rent Relief" oninput="calculateTax()">
+                        </div>
+                        <div class="input-group">
+                            <label>Life Insurance Premium</label>
+                            <input type="number" id="tax-insurance" placeholder="Actual Amount"
+                                oninput="calculateTax()">
+                        </div>
+                    </div>
+
+                    <!-- Results -->
+                    <div class="card" style="display:block; background:var(--bg-primary);">
+                        <h4 style="margin-bottom:20px;">Tax Summary</h4>
+
+                        <div class="budget-item">
+                            <div class="budget-header">
+                                <span>Taxable Income</span>
+                                <span id="res-taxable">₦0</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill safe" style="width:100%"></div>
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:30px;">
+                            <div
+                                style="text-align:center; padding:15px; background:var(--bg-secondary); border-radius:16px;">
+                                <p style="font-size:0.9rem; color:var(--text-secondary);">Annual Tax</p>
+                                <h3 style="color:var(--danger);" id="res-annual">₦0</h3>
+                            </div>
+                            <div
+                                style="text-align:center; padding:15px; background:var(--bg-secondary); border-radius:16px;">
+                                <p style="font-size:0.9rem; color:var(--text-secondary);">Monthly PAYE</p>
+                                <h3 style="color:var(--accent-primary);" id="res-monthly">₦0</h3>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:20px; text-align:center;">
+                            <p style="font-size:0.9rem;">Effective Tax Rate: <b id="res-rate">0%</b></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Config Panel (Hidden by default) -->
+                <div id="tax-config-panel"
+                    style="display:none; background:var(--bg-secondary); padding:20px; border-radius:20px; border:1px solid var(--border-color); margin-top:20px;">
+                    <h4 style="margin-bottom:15px;">Tax Bands Configuration</h4>
+                    <div id="tax-bands-container"></div>
+                    <button class="btn-primary" style="margin-top:15px;" onclick="saveTaxConfig()">Save
+                        Configuration</button>
+                </div>
+            </section>
+        </main>
+
+        <button class="fab" onclick="openModal()"><i class="fa-solid fa-plus"></i></button>
+    </div>
+
+    <!-- Modal: Add Transaction -->
+    <div id="transaction-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Entry</h3>
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="transaction-form">
+                <input type="hidden" id="t-id">
+                <div class="type-selector">
+                    <button type="button" class="type-btn active" data-type="income"
+                        onclick="setType('income')">Income</button>
+                    <button type="button" class="type-btn" data-type="expense"
+                        onclick="setType('expense')">Expense</button>
+                    <button type="button" class="type-btn" data-type="investment"
+                        onclick="setType('investment')">Invest</button>
+                </div>
+
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Amount (₦)</label>
+                        <input type="number" id="t-amount" placeholder="0.00" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Date</label>
+                        <input type="date" id="t-date" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Category</label>
+                    <select id="t-category"></select>
+                </div>
+
+                <div class="input-group">
+                    <label>Description</label>
+                    <input type="text" id="t-desc" placeholder="Description">
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="t-isgroup">
+                    <label for="t-isgroup">Post to Group Dashboard</label>
+                </div>
+
+                <button type="submit" class="btn-primary full-width">Add Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Set Budget -->
+    <div id="budget-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Set Monthly Budget</h3>
+                <span class="close-btn" onclick="closeBudgetModal()">&times;</span>
+            </div>
+            <form id="budget-form">
+                <div class="input-group">
+                    <label>Category</label>
+                    <select id="b-category"></select>
+                </div>
+                <div class="input-group">
+                    <label>Monthly Limit (₦)</label>
+                    <input type="number" id="b-amount" required>
+                </div>
+                <button type="submit" class="btn-primary full-width">Save Budget</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: New Goal -->
+    <div id="goal-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Savings Goal</h3>
+                <span class="close-btn" onclick="closeGoalModal()">&times;</span>
+            </div>
+            <form id="goal-form">
+                <div class="input-group">
+                    <label>Goal Name</label>
+                    <input type="text" id="g-name" placeholder="e.g. Wedding Fund" required>
+                </div>
+                <div class="input-group">
+                    <label>Target Amount (₦)</label>
+                    <input type="number" id="g-target" required>
+                </div>
+
+                <div class="checkbox-group" style="margin-bottom:15px;">
+                    <input type="checkbox" id="g-isjoint" onchange="toggleJointInput()">
+                    <label for="g-isjoint"><b>Joint Savings?</b> (Save with friends/partner)</label>
+                </div>
+
+                <div class="input-group" id="joint-input-box" style="display:none;">
+                    <label>Partner/Friend Name(s)</label>
+                    <input type="text" id="g-partners" placeholder="e.g. Sarah, Mike (Separate by comma)">
+                </div>
+
+                <button type="submit" class="btn-primary full-width">Create Goal</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Contribute to Goal -->
+    <div id="contribute-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Funds to Goal</h3>
+                <span class="close-btn" onclick="closeContributeModal()">&times;</span>
+            </div>
+            <form id="contribute-form">
+                <h4 id="c-goal-title" style="margin-bottom:15px; color:var(--accent-primary);">Goal Name</h4>
+                <input type="hidden" id="c-goal-id">
+
+                <div class="input-group">
+                    <label>Amount (₦)</label>
+                    <input type="number" id="c-amount" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Who is contributing?</label>
+                    <select id="c-contributor"></select>
+                </div>
+
+                <button type="submit" class="btn-primary full-width">Add Funds</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Withdraw from Goal -->
+    <div id="withdraw-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Withdraw Funds</h3>
+                <span class="close-btn" onclick="closeWithdrawModal()">&times;</span>
+            </div>
+            <form id="withdraw-form">
+                <h4 id="w-goal-title" style="margin-bottom:15px; color:var(--danger);">Goal Name</h4>
+                <input type="hidden" id="w-goal-id">
+                <p style="margin-bottom:15px; color:var(--text-secondary);">Current Balance: <b
+                        id="w-current-balance">₦0</b></p>
+
+                <div class="input-group">
+                    <label>Amount to Withdraw (₦)</label>
+                    <input type="number" id="w-amount" required>
+                </div>
+
+                <button type="submit" class="btn-primary full-width"
+                    style="background:var(--danger);box-shadow:0 4px 12px rgba(239,68,68,0.3);">Withdraw Funds</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: AI Advisor -->
+    <div id="ai-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>AI Financial Advisor</h3>
+                <span class="close-btn" onclick="closeAIModal()">&times;</span>
+            </div>
+            <div class="ai-chat-container">
+                <div class="chat-messages" id="ai-chat-messages">
+                    <div class="message ai">
+                        Hello! I'm your MVFinance AI Advisor. How can I help you with your finances today?
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="ai-input" placeholder="Ask me anything...">
+                    <button class="btn-send" onclick="sendAIMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
